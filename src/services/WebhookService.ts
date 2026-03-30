@@ -182,7 +182,7 @@ export class WebhookService {
 
       if (webhook?.responseHandling) {
         let mode = webhook.responseHandling;
-        
+
         if (mode === 'ask') {
           type ModalResult =
             | { cancelled: true }
@@ -211,13 +211,31 @@ export class WebhookService {
           }
         }
 
-        await ResponseHandler.handleProcessedResponse(
-          app, 
-          processedResponse, 
-          file, 
-          isSelectionCommand ? (effectiveSelection || null) : null, 
-          mode
-        );
+        if (mode === 'frontmatter') {
+          const contentType = (response.headers?.['content-type'] ||
+                              response.headers?.['Content-Type'] || '').toLowerCase();
+          if (contentType.includes('application/json')) {
+            try {
+              const jsonData = await response.json;
+              const prefix = webhook.frontmatterKeyPrefix ?? '';
+              const conflictStrategy = webhook.frontmatterConflictStrategy ?? 'skip';
+              await ResponseHandler.mergeToFrontmatter(app, jsonData, file, prefix, conflictStrategy);
+            } catch (error) {
+              console.error('Failed to merge JSON to frontmatter, falling back to append:', error);
+              await ResponseHandler.handleProcessedResponse(app, processedResponse, file, isSelectionCommand ? (effectiveSelection || null) : null, 'append');
+            }
+          } else {
+            await ResponseHandler.handleProcessedResponse(app, processedResponse, file, isSelectionCommand ? (effectiveSelection || null) : null, 'append');
+          }
+        } else {
+          await ResponseHandler.handleProcessedResponse(
+            app,
+            processedResponse,
+            file,
+            isSelectionCommand ? (effectiveSelection || null) : null,
+            mode
+          );
+        }
       }
 
       return { 
