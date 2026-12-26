@@ -11,6 +11,7 @@ import PostWebhookPlugin from '../main';
 export class WebhookService {
   static async sendContent(
     app: App, 
+    webhookId: string,
     webhookUrl: string, 
     content: string, 
     filename: string, 
@@ -31,7 +32,7 @@ export class WebhookService {
 
     try {
       const plugin = (app as any).plugins.plugins['post-webhook'] as PostWebhookPlugin;
-      const webhook = plugin?.settings.webhooks.find((w: Webhook) => w.url === webhookUrl);
+      const webhook = plugin?.settings.webhooks.find((w: Webhook) => w.id === webhookId);
 
       if (statusBarItem && webhook) {
         statusBarItem.empty();
