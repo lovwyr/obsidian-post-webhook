@@ -20,3 +20,6 @@ pids
 
 # Build output
 main.js
+
+.todo
+.done

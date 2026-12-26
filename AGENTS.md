@@ -1,0 +1,10 @@
+# Repository Development Instructions
+
+- Develop and make changes in the `development` branch of this repository.
+- The primary repository is `lovwyr/obsidian-post-webhook`.
+- Create GitHub issues in `lovwyr/obsidian-post-webhook`, not in `Masterb1234/obsidian-post-webhook`.
+- Point pull requests and commit references to `lovwyr/obsidian-post-webhook` unless the user explicitly requests otherwise.
+- Target the `development` branch for ongoing development work.
+- Before starting work, verify that the current branch is `development` and the `origin` remote points to `lovwyr/obsidian-post-webhook`.
+- Commit changes with a clear message and push the `development` branch to `origin` unless the user asks not to push.
+- Do not merge or change `main` without an explicit request.
