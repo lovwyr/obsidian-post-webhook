@@ -177,6 +177,16 @@ export class WebhookItem extends Modal {
 
           try {
             const parsedHeaders = JSON.parse(value);
+            if (parsedHeaders && typeof parsedHeaders === 'object') {
+              const sensitiveNames = /^(authorization|proxy-authorization|cookie|x-api-key|api-key|x-auth-token)$/i;
+              for (const [headerName, headerValue] of Object.entries(parsedHeaders)) {
+                if (sensitiveNames.test(headerName) && typeof headerValue === 'string') {
+                  const secretId = `post-webhook:${this.webhook.id}:${headerName.toLowerCase()}`;
+                  this.app.secretStorage.setSecret(secretId, headerValue);
+                  parsedHeaders[headerName] = `secret:${secretId}`;
+                }
+              }
+            }
             await this.onUpdate(this.index, { headers: JSON.stringify(parsedHeaders) });
           } catch (e) {
             new Notice('Invalid JSON format in headers');

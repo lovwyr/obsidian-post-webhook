@@ -127,6 +127,20 @@ export class WebhookService {
             customHeaders = JSON.parse(webhook.headers);
           }
 
+          if (customHeaders && typeof customHeaders === 'object') {
+            for (const [headerName, headerValue] of Object.entries(customHeaders)) {
+              if (typeof headerValue === 'string' && headerValue.startsWith('secret:')) {
+                const secretId = headerValue.slice('secret:'.length);
+                const secretValue = app.secretStorage.getSecret(secretId);
+                if (secretValue !== null) {
+                  customHeaders[headerName] = secretValue;
+                } else {
+                  delete customHeaders[headerName];
+                }
+              }
+            }
+          }
+
           headers = {
             ...customHeaders,
             ...headers
