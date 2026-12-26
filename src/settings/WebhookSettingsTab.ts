@@ -5,7 +5,7 @@ import { Webhook } from '../types';
 
 export class WebhookSettingsTab extends PluginSettingTab {
   plugin: PostWebhookPlugin;
-  private activePage: 'webhooks' | 'general' = 'webhooks';
+  private activePage: 'general' | 'webhooks' = 'general';
 
   constructor(app: App, plugin: PostWebhookPlugin) {
     super(app, plugin);
@@ -16,43 +16,85 @@ export class WebhookSettingsTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
 
-    this.renderPageNavigation(containerEl);
+    const panelEl = this.renderPageNavigation(containerEl);
 
     if (this.activePage === 'general') {
-      this.renderGeneralSettings(containerEl);
+      this.renderGeneralSettings(panelEl);
       return;
     }
 
-    this.renderWebhookSettings(containerEl);
+    this.renderWebhookSettings(panelEl);
   }
 
-  private renderPageNavigation(containerEl: HTMLElement): void {
-    const navigation = containerEl.createDiv('setting-item');
-    const info = navigation.createDiv('setting-item-info');
-    info.createDiv({
-      cls: 'setting-item-name',
-      text: 'Settings page'
-    });
-
-    const controls = navigation.createDiv('setting-item-control');
-    controls.style.gap = '8px';
-
+  private renderPageNavigation(containerEl: HTMLElement): HTMLElement {
     const pages = [
-      { id: 'webhooks', label: 'Webhooks' },
-      { id: 'general', label: 'General' }
+      { id: 'general', label: 'General' },
+      { id: 'webhooks', label: 'Webhooks' }
     ] as const;
+    const tabList = containerEl.createDiv('post-webhook-settings-tabs');
+    tabList.setAttribute('role', 'tablist');
+    tabList.setAttribute('aria-label', 'Settings pages');
 
     for (const page of pages) {
       const isActive = this.activePage === page.id;
-      const button = controls.createEl('button', {
+      const tabId = `post-webhook-settings-tab-${page.id}`;
+      const button = tabList.createEl('button', {
+        cls: isActive
+          ? 'post-webhook-settings-tab is-active'
+          : 'post-webhook-settings-tab',
         text: page.label,
-        cls: isActive ? 'mod-cta' : undefined,
-        attr: { 'aria-pressed': String(isActive) }
+        attr: {
+          id: tabId,
+          type: 'button',
+          role: 'tab',
+          'aria-selected': String(isActive),
+          'aria-controls': 'post-webhook-settings-panel',
+          tabindex: isActive ? '0' : '-1'
+        }
       });
       button.addEventListener('click', () => {
-        this.activePage = page.id;
-        this.display();
+        this.selectPage(page.id);
       });
+      button.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+          return;
+        }
+
+        const currentIndex = pages.findIndex(({ id }) => id === page.id);
+        const targetIndex = event.key === 'ArrowRight'
+          ? (currentIndex + 1) % pages.length
+          : event.key === 'ArrowLeft'
+            ? (currentIndex - 1 + pages.length) % pages.length
+            : event.key === 'Home'
+              ? 0
+              : event.key === 'End'
+                ? pages.length - 1
+                : -1;
+
+        if (targetIndex === -1) {
+          return;
+        }
+
+        event.preventDefault();
+        this.selectPage(pages[targetIndex].id);
+        this.containerEl.querySelector<HTMLButtonElement>(
+          `#post-webhook-settings-tab-${pages[targetIndex].id}`
+        )?.focus({ preventScroll: true });
+      });
+    }
+
+    const panelEl = containerEl.createDiv('post-webhook-settings-panel');
+    panelEl.setAttribute('role', 'tabpanel');
+    panelEl.setAttribute('id', 'post-webhook-settings-panel');
+    panelEl.setAttribute('aria-labelledby', `post-webhook-settings-tab-${this.activePage}`);
+    panelEl.tabIndex = 0;
+    return panelEl;
+  }
+
+  private selectPage(page: 'general' | 'webhooks'): void {
+    if (this.activePage !== page) {
+      this.activePage = page;
+      this.display();
     }
   }
 

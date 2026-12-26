@@ -25,7 +25,7 @@ if (!targetStats.isDirectory()) {
   throw new Error('PLUGINDIR must point to an existing directory.');
 }
 
-for (const file of ['main.js', 'manifest.json']) {
+for (const file of ['main.js', 'manifest.json', 'styles.css']) {
   await copyFile(path.join(projectRoot, file), path.join(resolvedTarget, file));
 }
 

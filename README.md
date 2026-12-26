@@ -36,9 +36,10 @@ Then run:
 npm run publish:local
 ```
 
-The command builds the plugin and copies `main.js` and `manifest.json` into the
-existing plugin folder. The folder must be named `post-webhook`. Restart or
-reload the plugin in Obsidian to test the changes.
+The command runs tests and builds the plugin, then copies `main.js`,
+`manifest.json`, and `styles.css` into the existing plugin folder. The folder
+must be named `post-webhook`. Restart or reload the plugin in Obsidian to test
+the changes.
 
 ## Usage
 

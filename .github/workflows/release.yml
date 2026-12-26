@@ -63,6 +63,7 @@ jobs:
           subject-path: |
             main.js
             manifest.json
+            styles.css
       - name: Publish release assets
         id: release
         uses: softprops/action-gh-release@v3
@@ -73,6 +74,7 @@ jobs:
           files: |
             main.js
             manifest.json
+            styles.css
           fail_on_unmatched_files: true
           overwrite_files: true
           prerelease: ${{ contains(github.event.inputs.tag || github.ref_name, '-beta.') }}
@@ -83,7 +85,7 @@ jobs:
           node -e '
             const assets = JSON.parse(process.env.RELEASE_ASSETS);
             const names = new Set(assets.map((asset) => asset.name));
-            const required = ["main.js", "manifest.json"];
+            const required = ["main.js", "manifest.json", "styles.css"];
             const missing = required.filter((name) => !names.has(name));
             if (missing.length > 0) {
               throw new Error("Missing release assets: " + missing.join(", "));
