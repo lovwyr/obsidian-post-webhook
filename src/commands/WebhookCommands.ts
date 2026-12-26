@@ -1,4 +1,4 @@
-import { Notice, Command, TFile, App, Editor, MarkdownView } from 'obsidian';
+import { Notice, TFile, Editor, MarkdownView, MarkdownFileInfo } from 'obsidian';
 import { WebhookService } from '../services/WebhookService';
 import PostWebhookPlugin from '../main';
 
@@ -57,8 +57,8 @@ export class WebhookCommands {
       this.plugin.addCommand({
         id: selectionCommandId,
         name: `Send selection to ${webhook.name}`,
-        editorCallback: async (editor: Editor, view: MarkdownView) => {
-          const activeFile = view.file;
+        editorCallback: async (editor: Editor, context: MarkdownView | MarkdownFileInfo) => {
+          const activeFile = context.file;
           if (!activeFile) {
             new Notice('No active file');
             return;
