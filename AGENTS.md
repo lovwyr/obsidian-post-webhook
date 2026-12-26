@@ -2,6 +2,8 @@
 
 - Develop and make changes in the `development` branch of this repository.
 - The primary repository is `lovwyr/obsidian-post-webhook`.
+- The GitHub Wiki is maintained in the separate `lovwyr/obsidian-post-webhook.wiki` repository on its `master` branch.
+- Create or update Wiki pages in the Wiki repository, not in the source repository; link to Wiki pages using their GitHub Wiki URLs.
 - Create GitHub issues in `lovwyr/obsidian-post-webhook`, not in `Masterb1234/obsidian-post-webhook`.
 - Point pull requests and commit references to `lovwyr/obsidian-post-webhook` unless the user explicitly requests otherwise.
 - Target the `development` branch for ongoing development work.
