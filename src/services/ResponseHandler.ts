@@ -1,4 +1,4 @@
-import { App, TFile, RequestUrlResponse, Notice, base64ToArrayBuffer } from 'obsidian';
+import { App, TFile, RequestUrlResponse, Notice, base64ToArrayBuffer, normalizePath } from 'obsidian';
 import { ContentTypeUtils } from '../utils/ContentTypeUtils';
 import { FileUtils } from '../utils/FileUtils';
 import { ResponseHandlingMode } from '../types';
@@ -157,6 +157,23 @@ export class ResponseHandler {
     }
   }
 
+  private static sanitizeAttachmentName(name: unknown): string {
+    if (typeof name !== 'string') {
+      return 'attachment';
+    }
+
+    const basename = name.split(/[\\/]/).pop()?.trim() || 'attachment';
+    const safeName = basename
+      .replace(/[\u0000-\u001F\u007F]/g, '')
+      .replace(/[<>:"|?*]/g, '_')
+      .replace(/^\.+$/, '')
+      .trim();
+
+    return safeName && safeName !== '.' && safeName !== '..'
+      ? normalizePath(safeName)
+      : 'attachment';
+  }
+
   private static async processComplexJsonResponse(app: App, payload: { content: string, attachments: any[] }): Promise<string> {
     const attachmentFolder = (app.vault as any).config?.attachmentFolderPath || 'attachments';
     
@@ -169,9 +186,10 @@ export class ResponseHandler {
     for (const attachment of payload.attachments) {
       if (attachment.name && attachment.data) {
         try {
+          const safeName = this.sanitizeAttachmentName(attachment.name);
           const decodedData = base64ToArrayBuffer(attachment.data);
-          const filePath = `${attachmentFolder}/${attachment.name}`;
-          await app.vault.createBinary(filePath, decodedData);
+          const availablePath = await app.fileManager.getAvailablePathForAttachment(safeName, `${attachmentFolder}/response.json`);
+          await app.vault.createBinary(availablePath, decodedData);
         } catch (error) {
           console.error(`Failed to process attachment ${attachment.name}:`, error);
         }
