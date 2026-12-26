@@ -21,6 +21,25 @@ Send your Obsidian notes or selected text to any Webhook endpoint with YAML fron
 4. Install the plugin
 5. Enable the plugin in your Community Plugins list
 
+## Local Test Publish
+
+To build the plugin and copy the installable files directly into your local
+Obsidian vault, add the plugin's folder path to the ignored `.env` file:
+
+```env
+PLUGINDIR=/path/to/vault/.obsidian/plugins/post-webhook
+```
+
+Then run:
+
+```bash
+npm run publish:local
+```
+
+The command builds the plugin and copies `main.js` and `manifest.json` into the
+existing plugin folder. The folder must be named `post-webhook`. Restart or
+reload the plugin in Obsidian to test the changes.
+
 ## Usage
 
 ### Setting Up Webhooks
