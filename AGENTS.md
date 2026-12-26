@@ -13,3 +13,4 @@
 - All releases built from `development` must use a beta tag in SemVer format, for example `1.3.0-beta.1`.
 - GitHub releases from `development` must be marked as prereleases.
 - Stable releases must use the plain package/manifest version, for example `1.3.0`, and must originate from `main`.
+- Before creating any release, update `manifest.json` to the release version and keep it consistent with the package and release tag; development releases must use the matching beta version.
