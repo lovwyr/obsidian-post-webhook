@@ -98,11 +98,7 @@ export class WebhookCommands {
   unregisterCommands(): void {
     // Remove all registered commands
     this.registeredCommands.forEach(commandId => {
-      // Use the app's command system to remove the command
-      const commands = (this.plugin.app as any).commands;
-      if (commands && commands.removeCommand) {
-        commands.removeCommand(commandId);
-      }
+      this.plugin.removeCommand(commandId);
     });
     this.registeredCommands.clear();
   }
