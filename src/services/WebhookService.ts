@@ -143,7 +143,8 @@ export class WebhookService {
           url: webhookUrl,
           method: 'POST',
           headers: headers,
-          body: JSON.stringify(payload)
+          body: JSON.stringify(payload),
+          throw: false
         });
 
         const timeoutSeconds = webhook?.timeout;
