@@ -71,7 +71,7 @@ export class WebhookService {
 
       let renderedHtml: string | undefined;
       if (webhook?.sendRenderedHtml) {
-        const activeView = app.workspace.activeLeaf?.view as MarkdownView;
+        const activeView = app.workspace.getActiveViewOfType(MarkdownView);
         if (activeView?.getMode() === 'preview') {
           const previewSizer = activeView.previewMode?.containerEl.querySelector('.markdown-preview-sizer');
           if (previewSizer) {
