@@ -73,7 +73,10 @@ export class ResponseFileService {
           : '\n\n';
       await app.vault.modify(existing, `${currentContent}${separator}${appendContent}`);
     } else {
-      await this.createFolderPath(app, normalizeFolder(options.folder));
+      const targetFolder = targetPath.includes('/')
+        ? targetPath.slice(0, targetPath.lastIndexOf('/'))
+        : '';
+      await this.createFolderPath(app, targetFolder);
       await app.vault.create(targetPath, options.content);
     }
 

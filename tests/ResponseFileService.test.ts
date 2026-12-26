@@ -108,20 +108,20 @@ describe('ResponseFileService', () => {
     })).toThrow('relative to the vault root');
   });
 
-  it('creates nested folders and writes a new response without an append header', async () => {
+  it('creates nested folders from the rendered folder template before writing', async () => {
     const app = createMockApp();
     const path = await ResponseFileService.write(app, {
-      folder: 'Webhook Responses/2026/December',
+      folder: 'Webhook Responses/{{date:YYYY}}/{{webhook.name}}',
       fileNameTemplate: '{{date:YYYY-MM-DD}}-{{webhook.id}}',
       appendHeaderTemplate: '## {{webhook.name}}',
       content: 'First response',
       ...templateData
     });
 
-    expect(path).toBe('Webhook Responses/2026/December/2026-12-26-hook-123.md');
+    expect(path).toBe('Webhook Responses/2026/Daily Summary/2026-12-26-hook-123.md');
     expect(vaultFiles.get('Webhook Responses')).toBeInstanceOf(TFolder);
     expect(vaultFiles.get('Webhook Responses/2026')).toBeInstanceOf(TFolder);
-    expect(vaultFiles.get('Webhook Responses/2026/December')).toBeInstanceOf(TFolder);
+    expect(vaultFiles.get('Webhook Responses/2026/Daily Summary')).toBeInstanceOf(TFolder);
     expect(fileContents.get(path)).toBe('First response');
   });
 
