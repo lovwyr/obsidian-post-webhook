@@ -5,6 +5,7 @@ import { Webhook } from '../types';
 
 export class WebhookSettingsTab extends PluginSettingTab {
   plugin: PostWebhookPlugin;
+  private activePage: 'webhooks' | 'general' = 'webhooks';
 
   constructor(app: App, plugin: PostWebhookPlugin) {
     super(app, plugin);
@@ -14,9 +15,50 @@ export class WebhookSettingsTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    
-    containerEl.createEl('h2', { 
-      text: 'Webhooks',
+
+    this.renderPageNavigation(containerEl);
+
+    if (this.activePage === 'general') {
+      this.renderGeneralSettings(containerEl);
+      return;
+    }
+
+    this.renderWebhookSettings(containerEl);
+  }
+
+  private renderPageNavigation(containerEl: HTMLElement): void {
+    const navigation = containerEl.createDiv('setting-item');
+    const info = navigation.createDiv('setting-item-info');
+    info.createDiv({
+      cls: 'setting-item-name',
+      text: 'Settings page'
+    });
+
+    const controls = navigation.createDiv('setting-item-control');
+    controls.style.gap = '8px';
+
+    const pages = [
+      { id: 'webhooks', label: 'Webhooks' },
+      { id: 'general', label: 'General' }
+    ] as const;
+
+    for (const page of pages) {
+      const isActive = this.activePage === page.id;
+      const button = controls.createEl('button', {
+        text: page.label,
+        cls: isActive ? 'mod-cta' : undefined,
+        attr: { 'aria-pressed': String(isActive) }
+      });
+      button.addEventListener('click', () => {
+        this.activePage = page.id;
+        this.display();
+      });
+    }
+  }
+
+  private renderGeneralSettings(containerEl: HTMLElement): void {
+    containerEl.createEl('h2', {
+      text: 'General Settings',
       cls: 'mod-top-border'
     });
 
@@ -29,6 +71,13 @@ export class WebhookSettingsTab extends PluginSettingTab {
           this.plugin.settings.allowLocalNetworkUrls = value;
           await this.plugin.saveSettings();
         }));
+  }
+
+  private renderWebhookSettings(containerEl: HTMLElement): void {
+    containerEl.createEl('h2', {
+      text: 'Webhook Settings',
+      cls: 'mod-top-border'
+    });
 
     const webhooksList = containerEl.createDiv('webhooks-list');
     this.plugin.settings.webhooks.forEach((webhook, index) => {

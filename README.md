@@ -25,11 +25,8 @@ Send your Obsidian notes or selected text to any Webhook endpoint with YAML fron
 
 ### Setting Up Webhooks
 
-1. Open plugin settings
-2. Add one or more Webhook endpoints
-3. Choose whether to append responses to your notes
-4. Configure attachment and context note options per Webhook
-5. To send to a trusted local or private LAN endpoint, explicitly enable **Allow local and private network URLs** in the plugin settings. Link-local addresses remain blocked.
+1. Open plugin settings. Use **Webhooks** to add endpoints and configure options for each webhook.
+2. Use **General** for plugin-wide options. To send to a trusted local or private LAN endpoint, explicitly enable **Allow local and private network URLs** there. Link-local addresses remain blocked.
 
 For details about the URL checks and their limitations, see the
 [Webhook URL Security wiki page](https://github.com/lovwyr/obsidian-post-webhook/wiki/Webhook-URL-Security).
