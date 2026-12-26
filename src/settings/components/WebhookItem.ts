@@ -125,6 +125,47 @@ export class WebhookItem extends Modal {
           });
       }
 
+      new Setting(contentEl)
+        .setName('Include frontmatter on file creation')
+        .setDesc('Add one configured YAML frontmatter entry when a new response file is created. Existing files are not changed.')
+        .addToggle(toggle => toggle
+          .setValue(this.webhook.responseFileIncludeFrontmatter ?? false)
+          .onChange(async (value) => {
+            this.webhook.responseFileIncludeFrontmatter = value;
+            await this.onUpdate(this.index, { responseFileIncludeFrontmatter: value });
+            this.onOpen();
+          }));
+
+      if (this.webhook.responseFileIncludeFrontmatter ?? false) {
+        new Setting(contentEl)
+          .setName('Frontmatter key template')
+          .setDesc('YAML key for the new file. Supports date, webhook, and response placeholders.')
+          .addText(text => {
+            text
+              .setValue(this.webhook.responseFileFrontmatterKeyTemplate ?? '')
+              .setPlaceholder('webhook');
+            text.inputEl.addEventListener('blur', async () => {
+              await this.onUpdate(this.index, {
+                responseFileFrontmatterKeyTemplate: text.getValue()
+              });
+            });
+          });
+
+        new Setting(contentEl)
+          .setName('Frontmatter value template')
+          .setDesc('YAML value for the new file. Supports date, webhook, and response placeholders.')
+          .addText(text => {
+            text
+              .setValue(this.webhook.responseFileFrontmatterValueTemplate ?? '')
+              .setPlaceholder('{{webhook.name}}');
+            text.inputEl.addEventListener('blur', async () => {
+              await this.onUpdate(this.index, {
+                responseFileFrontmatterValueTemplate: text.getValue()
+              });
+            });
+          });
+      }
+
     }
 
     if (this.webhook.responseHandling === 'frontmatter') {

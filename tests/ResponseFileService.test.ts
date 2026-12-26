@@ -115,6 +115,9 @@ describe('ResponseFileService', () => {
       fileNameTemplate: '{{date:YYYY-MM-DD}}-{{webhook.id}}',
       includeHeader: true,
       appendHeaderTemplate: '## {{webhook.name}}',
+      includeFrontmatter: false,
+      frontmatterKeyTemplate: '',
+      frontmatterValueTemplate: '',
       content: 'First response',
       ...templateData
     });
@@ -137,6 +140,9 @@ describe('ResponseFileService', () => {
       fileNameTemplate: 'response.md',
       includeHeader: true,
       appendHeaderTemplate: '## {{date:YYYY-MM-DD HH:mm}} — {{webhook.name}} (HTTP {{response.status}})',
+      includeFrontmatter: false,
+      frontmatterKeyTemplate: '',
+      frontmatterValueTemplate: '',
       content: 'Next response',
       ...templateData
     });
@@ -155,6 +161,9 @@ describe('ResponseFileService', () => {
       fileNameTemplate: 'response.md',
       includeHeader: true,
       appendHeaderTemplate: '',
+      includeFrontmatter: false,
+      frontmatterKeyTemplate: '',
+      frontmatterValueTemplate: '',
       content: 'Response',
       ...templateData
     })).rejects.toThrow('a file already exists there');
@@ -167,6 +176,9 @@ describe('ResponseFileService', () => {
       fileNameTemplate: 'response.md',
       includeHeader: false,
       appendHeaderTemplate: '## Should not be written',
+      includeFrontmatter: false,
+      frontmatterKeyTemplate: '',
+      frontmatterValueTemplate: '',
       content: 'First response',
       ...templateData
     });
@@ -180,10 +192,69 @@ describe('ResponseFileService', () => {
       fileNameTemplate: 'response.md',
       includeHeader: false,
       appendHeaderTemplate: '## Should not be written',
+      includeFrontmatter: false,
+      frontmatterKeyTemplate: '',
+      frontmatterValueTemplate: '',
       content: 'Second response',
       ...templateData
     });
 
     expect(fileContents.get(path)).toBe('First response\n\nSecond response');
+  });
+
+  it('writes templated YAML frontmatter only when creating a response file', async () => {
+    const app = createMockApp();
+    const options = {
+      folder: 'Webhook Responses',
+      fileNameTemplate: 'response.md',
+      includeHeader: false,
+      appendHeaderTemplate: '',
+      includeFrontmatter: true,
+      frontmatterKeyTemplate: 'source-{{webhook.id}}',
+      frontmatterValueTemplate: '{{webhook.name}}: HTTP {{response.status}}',
+      content: 'First response',
+      ...templateData
+    };
+
+    const path = await ResponseFileService.write(app, options);
+    expect(fileContents.get(path)).toBe(
+      '---\n"source-hook-123": "Daily Summary: HTTP 201"\n---\n\nFirst response'
+    );
+
+    await ResponseFileService.write(app, { ...options, content: 'Second response' });
+    expect(fileContents.get(path)).toBe(
+      '---\n"source-hook-123": "Daily Summary: HTTP 201"\n---\n\nFirst response\n\nSecond response'
+    );
+  });
+
+  it('escapes YAML scalar content and rejects an empty frontmatter key on creation', async () => {
+    const app = createMockApp();
+    const path = await ResponseFileService.write(app, {
+      folder: 'Webhook Responses',
+      fileNameTemplate: 'quoted.md',
+      includeHeader: false,
+      appendHeaderTemplate: '',
+      includeFrontmatter: true,
+      frontmatterKeyTemplate: 'note: "source"',
+      frontmatterValueTemplate: 'line one\n"line two"',
+      content: 'Response',
+      ...templateData
+    });
+
+    expect(fileContents.get(path)).toBe(
+      '---\n"note: \\"source\\"": "line one\\n\\"line two\\""\n---\n\nResponse'
+    );
+
+    await expect(ResponseFileService.write(app, {
+      folder: 'Webhook Responses',
+      fileNameTemplate: 'missing-key.md',
+      includeHeader: false,
+      appendHeaderTemplate: '',
+      includeFrontmatter: true,
+      frontmatterKeyTemplate: '   ',
+      frontmatterValueTemplate: 'value',
+      content: 'Response',
+      ...templateData
+    })).rejects.toThrow('Enter a frontmatter key');
   });
 });

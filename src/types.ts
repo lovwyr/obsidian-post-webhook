@@ -26,6 +26,9 @@ export interface Webhook {
   responseFileNameTemplate?: string;
   responseFileIncludeHeader?: boolean;
   responseFileAppendHeaderTemplate?: string;
+  responseFileIncludeFrontmatter?: boolean;
+  responseFileFrontmatterKeyTemplate?: string;
+  responseFileFrontmatterValueTemplate?: string;
 }
 
 export interface ResponseFileContext {
@@ -33,6 +36,9 @@ export interface ResponseFileContext {
   fileNameTemplate: string;
   includeHeader: boolean;
   appendHeaderTemplate: string;
+  includeFrontmatter: boolean;
+  frontmatterKeyTemplate: string;
+  frontmatterValueTemplate: string;
   webhookId: string;
   webhookName: string;
   responseStatus: number;

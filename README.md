@@ -99,14 +99,20 @@ configure a destination vault folder, a Markdown filename template, and an
 optional response header template. **Include header on every write** is enabled by
 default; when enabled, its rendered header is written before every response,
 including the first response in a new file. Disable it to omit headers from all
-writes. The folder field
-suggests existing vault folders and also accepts new paths; missing folders
-are created automatically. The folder accepts the same templates as the file
-name and header, allowing folders such as `Webhook Responses/{{date:YYYY}}/{{date:MM}}`.
-The filename template must resolve to a file name, not a path. If it does not
-end in `.md`, the extension is added.
+writes. **Include frontmatter on file creation** is disabled by default; enable
+it to write one configured YAML key/value entry at the beginning of each newly
+created response file. Existing files are not changed. The key and value
+templates support the same date, webhook, and response placeholders.
 
-The folder, filename, and header templates support these placeholders:
+The folder field suggests existing vault folders and also accepts new paths;
+missing folders are created automatically. The folder accepts the same
+templates as the file name and header, allowing folders such as
+`Webhook Responses/{{date:YYYY}}/{{date:MM}}`. The filename template must
+resolve to a file name, not a path. If it does not end in `.md`, the extension
+is added.
+
+The folder, filename, response header, and frontmatter key/value templates
+support these placeholders:
 
 - `{{date:FORMAT}}` — local date/time; for example, `{{date:YYYY-MM-DD}}` or
   `{{date:YYYY-MM-DD HH:mm}}`. Supported tokens are `YYYY`, `YY`, `MM`, `M`,

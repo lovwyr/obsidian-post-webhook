@@ -265,6 +265,9 @@ export class WebhookService {
                   includeHeader: webhook.responseFileIncludeHeader ?? true,
                   appendHeaderTemplate: webhook.responseFileAppendHeaderTemplate
                     ?? DEFAULT_RESPONSE_FILE_APPEND_HEADER,
+                  includeFrontmatter: webhook.responseFileIncludeFrontmatter ?? false,
+                  frontmatterKeyTemplate: webhook.responseFileFrontmatterKeyTemplate ?? '',
+                  frontmatterValueTemplate: webhook.responseFileFrontmatterValueTemplate ?? '',
                   webhookId: webhook.id,
                   webhookName: webhook.name,
                   responseStatus: response.status

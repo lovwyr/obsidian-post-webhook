@@ -50,6 +50,9 @@ export class ResponseHandler {
           fileNameTemplate: fileContext.fileNameTemplate,
           includeHeader: fileContext.includeHeader,
           appendHeaderTemplate: fileContext.appendHeaderTemplate,
+          includeFrontmatter: fileContext.includeFrontmatter,
+          frontmatterKeyTemplate: fileContext.frontmatterKeyTemplate,
+          frontmatterValueTemplate: fileContext.frontmatterValueTemplate,
           webhook: {
             id: fileContext.webhookId,
             name: fileContext.webhookName

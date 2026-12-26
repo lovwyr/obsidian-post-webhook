@@ -16,6 +16,9 @@ export interface ResponseFileOptions extends ResponseFileTemplateData {
   fileNameTemplate: string;
   includeHeader: boolean;
   appendHeaderTemplate: string;
+  includeFrontmatter: boolean;
+  frontmatterKeyTemplate: string;
+  frontmatterValueTemplate: string;
   content: string;
 }
 
@@ -61,7 +64,7 @@ export class ResponseFileService {
       ? renderResponseFileTemplate(options.appendHeaderTemplate, templateData).trim()
       : '';
     const existing = app.vault.getAbstractFileByPath(targetPath);
-    const responseContent = [renderedHeader, options.content].filter(Boolean).join('\n\n');
+    const appendedContent = [renderedHeader, options.content].filter(Boolean).join('\n\n');
 
     if (existing && !(existing instanceof TFile)) {
       throw new Error(`Cannot write webhook response: "${targetPath}" is a folder.`);
@@ -74,8 +77,12 @@ export class ResponseFileService {
         : currentContent.endsWith('\n')
           ? currentContent.endsWith('\n\n') ? '' : '\n'
           : '\n\n';
-      await app.vault.modify(existing, `${currentContent}${separator}${responseContent}`);
+      await app.vault.modify(existing, `${currentContent}${separator}${appendedContent}`);
     } else {
+      const frontmatter = options.includeFrontmatter
+        ? this.renderFrontmatter(options.frontmatterKeyTemplate, options.frontmatterValueTemplate, templateData)
+        : '';
+      const responseContent = [frontmatter, renderedHeader, options.content].filter(Boolean).join('\n\n');
       const targetFolder = targetPath.includes('/')
         ? targetPath.slice(0, targetPath.lastIndexOf('/'))
         : '';
@@ -84,6 +91,20 @@ export class ResponseFileService {
     }
 
     return targetPath;
+  }
+
+  private static renderFrontmatter(
+    keyTemplate: string,
+    valueTemplate: string,
+    data: ResponseFileTemplateData
+  ): string {
+    const key = renderResponseFileTemplate(keyTemplate, data).trim();
+    if (!key) {
+      throw new Error('Enter a frontmatter key before writing the response file.');
+    }
+
+    const value = renderResponseFileTemplate(valueTemplate, data);
+    return `---\n${JSON.stringify(key)}: ${JSON.stringify(value)}\n---`;
   }
 
   private static async createFolderPath(app: App, folderPath: string): Promise<void> {
