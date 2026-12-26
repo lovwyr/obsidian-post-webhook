@@ -36,6 +36,7 @@ export class WebhookCommands {
             const content = await this.plugin.app.vault.read(activeFile);
             await WebhookService.sendContent(
               this.plugin.app,
+              this.plugin,
               webhook.id,
               webhook.url,
               content,
@@ -75,6 +76,7 @@ export class WebhookCommands {
             const content = await this.plugin.app.vault.read(activeFile);
             await WebhookService.sendContent(
               this.plugin.app,
+              this.plugin,
               webhook.id,
               webhook.url,
               content,

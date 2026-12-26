@@ -10,7 +10,8 @@ import PostWebhookPlugin from '../main';
 
 export class WebhookService {
   static async sendContent(
-    app: App, 
+    app: App,
+    plugin: PostWebhookPlugin,
     webhookId: string,
     webhookUrl: string, 
     content: string, 
@@ -31,8 +32,7 @@ export class WebhookService {
     let animationInterval: ReturnType<typeof setInterval> | undefined;
 
     try {
-      const plugin = (app as any).plugins.plugins['post-webhook'] as PostWebhookPlugin;
-      const webhook = plugin?.settings.webhooks.find((w: Webhook) => w.id === webhookId);
+      const webhook = plugin.settings.webhooks.find((w: Webhook) => w.id === webhookId);
 
       if (statusBarItem && webhook) {
         statusBarItem.empty();

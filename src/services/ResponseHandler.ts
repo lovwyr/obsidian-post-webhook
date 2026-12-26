@@ -49,7 +49,7 @@ export class ResponseHandler {
     prefix: string,
     conflictStrategy: 'skip' | 'overwrite'
   ): Promise<void> {
-    await (app.fileManager as any).processFrontMatter(file, (frontmatter: Record<string, any>) => {
+    await app.fileManager.processFrontMatter(file, (frontmatter: Record<string, any>) => {
       for (const key of Object.keys(jsonData)) {
         const finalKey = `${prefix}${key}`;
         if (conflictStrategy === 'skip' && finalKey in frontmatter) {
