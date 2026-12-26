@@ -27,7 +27,7 @@ export class WebhookService {
       throw new Error('Invalid Webhook URL. Must be a valid HTTP or HTTPS URL');
     }
 
-    let animationInterval: NodeJS.Timeout | undefined;
+    let animationInterval: ReturnType<typeof setInterval> | undefined;
 
     try {
       const plugin = (app as any).plugins.plugins['post-webhook'] as PostWebhookPlugin;
@@ -148,7 +148,7 @@ export class WebhookService {
         const timeoutSeconds = webhook?.timeout;
 
         if (timeoutSeconds && timeoutSeconds > 0) {
-          let timeoutId: any;
+          let timeoutId: ReturnType<typeof setTimeout> | undefined;
           const timeoutPromise = new Promise<never>((_, reject) => {
             timeoutId = setTimeout(() => {
               reject(new Error(`Request timed out after ${timeoutSeconds} seconds`));
@@ -158,7 +158,9 @@ export class WebhookService {
           try {
             response = await Promise.race([requestPromise, timeoutPromise]);
           } finally {
-            clearTimeout(timeoutId);
+            if (timeoutId !== undefined) {
+              clearTimeout(timeoutId);
+            }
           }
         } else {
           response = await requestPromise;
@@ -243,14 +245,15 @@ export class WebhookService {
         text: processedResponse 
       };
 
-    } catch (error) {
-      if (error.message === 'Variable note selection cancelled') {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message === 'Variable note selection cancelled') {
         throw error;
       }
-      if (error.message.includes('Failed to fetch')) {
+      if (message.includes('Failed to fetch')) {
         throw new Error('Could not connect to the Webhook URL. Please check your internet connection and the URL');
       }
-      throw new Error(`Failed to send Webhook: ${error.message}`);
+      throw new Error(`Failed to send Webhook: ${message}`);
     } finally {
       if (animationInterval) {
         clearInterval(animationInterval);

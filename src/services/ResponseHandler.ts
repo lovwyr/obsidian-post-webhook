@@ -1,4 +1,4 @@
-import { App, TFile, RequestUrlResponse, Notice } from 'obsidian';
+import { App, TFile, RequestUrlResponse, Notice, base64ToArrayBuffer } from 'obsidian';
 import { ContentTypeUtils } from '../utils/ContentTypeUtils';
 import { FileUtils } from '../utils/FileUtils';
 import { ResponseHandlingMode } from '../types';
@@ -169,7 +169,7 @@ export class ResponseHandler {
     for (const attachment of payload.attachments) {
       if (attachment.name && attachment.data) {
         try {
-          const decodedData = Buffer.from(attachment.data, 'base64');
+          const decodedData = base64ToArrayBuffer(attachment.data);
           const filePath = `${attachmentFolder}/${attachment.name}`;
           await app.vault.createBinary(filePath, decodedData);
         } catch (error) {
