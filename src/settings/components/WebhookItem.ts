@@ -100,19 +100,31 @@ export class WebhookItem extends Modal {
         });
 
       new Setting(contentEl)
-        .setName('Append header template')
-        .setDesc(this.webhook.responseHandling === 'ask'
-          ? 'Used if you choose Write to file. Inserted before each response appended to an existing file.'
-          : 'Inserted before each response appended to an existing file. Supports the same placeholders.')
-        .addTextArea(text => {
-          text
-            .setValue(this.webhook.responseFileAppendHeaderTemplate ?? DEFAULT_RESPONSE_FILE_APPEND_HEADER)
-            .setPlaceholder(DEFAULT_RESPONSE_FILE_APPEND_HEADER);
-          text.inputEl.addEventListener('blur', async () => {
-            await this.onUpdate(this.index, { responseFileAppendHeaderTemplate: text.getValue() });
+        .setName('Include header on every write')
+        .setDesc('Write the configured header before every response, including the first response in a new file.')
+        .addToggle(toggle => toggle
+          .setValue(this.webhook.responseFileIncludeHeader ?? true)
+          .onChange(async (value) => {
+            this.webhook.responseFileIncludeHeader = value;
+            await this.onUpdate(this.index, { responseFileIncludeHeader: value });
+            this.onOpen();
+          }));
+
+      if (this.webhook.responseFileIncludeHeader ?? true) {
+        new Setting(contentEl)
+          .setName('Response header template')
+          .setDesc('Written before every response saved to the file. Supports the same placeholders.')
+          .addTextArea(text => {
+            text
+              .setValue(this.webhook.responseFileAppendHeaderTemplate ?? DEFAULT_RESPONSE_FILE_APPEND_HEADER)
+              .setPlaceholder(DEFAULT_RESPONSE_FILE_APPEND_HEADER);
+            text.inputEl.addEventListener('blur', async () => {
+              await this.onUpdate(this.index, { responseFileAppendHeaderTemplate: text.getValue() });
+            });
+            text.inputEl.rows = 3;
           });
-          text.inputEl.rows = 3;
-        });
+      }
+
     }
 
     if (this.webhook.responseHandling === 'frontmatter') {

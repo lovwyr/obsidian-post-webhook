@@ -108,11 +108,12 @@ describe('ResponseFileService', () => {
     })).toThrow('relative to the vault root');
   });
 
-  it('creates nested folders from the rendered folder template before writing', async () => {
+  it('creates nested folders and writes the header on the first response', async () => {
     const app = createMockApp();
     const path = await ResponseFileService.write(app, {
       folder: 'Webhook Responses/{{date:YYYY}}/{{webhook.name}}',
       fileNameTemplate: '{{date:YYYY-MM-DD}}-{{webhook.id}}',
+      includeHeader: true,
       appendHeaderTemplate: '## {{webhook.name}}',
       content: 'First response',
       ...templateData
@@ -122,7 +123,7 @@ describe('ResponseFileService', () => {
     expect(vaultFiles.get('Webhook Responses')).toBeInstanceOf(TFolder);
     expect(vaultFiles.get('Webhook Responses/2026')).toBeInstanceOf(TFolder);
     expect(vaultFiles.get('Webhook Responses/2026/Daily Summary')).toBeInstanceOf(TFolder);
-    expect(fileContents.get(path)).toBe('First response');
+    expect(fileContents.get(path)).toBe('## Daily Summary\n\nFirst response');
   });
 
   it('appends a templated header and response without changing existing content', async () => {
@@ -134,6 +135,7 @@ describe('ResponseFileService', () => {
     await ResponseFileService.write(app, {
       folder: 'Webhook Responses',
       fileNameTemplate: 'response.md',
+      includeHeader: true,
       appendHeaderTemplate: '## {{date:YYYY-MM-DD HH:mm}} — {{webhook.name}} (HTTP {{response.status}})',
       content: 'Next response',
       ...templateData
@@ -151,9 +153,37 @@ describe('ResponseFileService', () => {
     await expect(ResponseFileService.write(app, {
       folder: 'Webhook Responses',
       fileNameTemplate: 'response.md',
+      includeHeader: true,
       appendHeaderTemplate: '',
       content: 'Response',
       ...templateData
     })).rejects.toThrow('a file already exists there');
+  });
+
+  it('omits the header on every write when header inclusion is disabled', async () => {
+    const app = createMockApp();
+    const path = await ResponseFileService.write(app, {
+      folder: 'Webhook Responses',
+      fileNameTemplate: 'response.md',
+      includeHeader: false,
+      appendHeaderTemplate: '## Should not be written',
+      content: 'First response',
+      ...templateData
+    });
+    const existing = vaultFiles.get(path);
+    if (!(existing instanceof TFile)) {
+      throw new Error('Expected the response file to be created.');
+    }
+
+    await ResponseFileService.write(app, {
+      folder: 'Webhook Responses',
+      fileNameTemplate: 'response.md',
+      includeHeader: false,
+      appendHeaderTemplate: '## Should not be written',
+      content: 'Second response',
+      ...templateData
+    });
+
+    expect(fileContents.get(path)).toBe('First response\n\nSecond response');
   });
 });

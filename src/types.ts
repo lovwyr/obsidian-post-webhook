@@ -24,12 +24,14 @@ export interface Webhook {
   frontmatterConflictStrategy?: 'skip' | 'overwrite';
   responseFileFolder?: string;
   responseFileNameTemplate?: string;
+  responseFileIncludeHeader?: boolean;
   responseFileAppendHeaderTemplate?: string;
 }
 
 export interface ResponseFileContext {
   folder: string;
   fileNameTemplate: string;
+  includeHeader: boolean;
   appendHeaderTemplate: string;
   webhookId: string;
   webhookName: string;

@@ -95,8 +95,11 @@ templates while editing that webhook.
 #### Write to file options
 
 When **Write to file** is selected (or available from **Ask every time**),
-configure a destination vault folder, a Markdown filename template, and a
-header template used when appending to an existing file. The folder field
+configure a destination vault folder, a Markdown filename template, and an
+optional response header template. **Include header on every write** is enabled by
+default; when enabled, its rendered header is written before every response,
+including the first response in a new file. Disable it to omit headers from all
+writes. The folder field
 suggests existing vault folders and also accepts new paths; missing folders
 are created automatically. The folder accepts the same templates as the file
 name and header, allowing folders such as `Webhook Responses/{{date:YYYY}}/{{date:MM}}`.
@@ -113,11 +116,10 @@ The folder, filename, and header templates support these placeholders:
 - `{{webhook.name}}` — the webhook's configured name
 - `{{response.status}}` — the HTTP response status code
 
-No folder or filename template is prefilled. The default append header is
+No folder or filename template is prefilled. The default header template is
 `## {{date:YYYY-MM-DD HH:mm}} — {{webhook.name}} (HTTP {{response.status}})`.
-The first write creates the file with the processed response only; subsequent
-writes preserve its current contents and append the rendered header and new
-response. Invalid paths and vault write errors are reported.
+Every write preserves existing content and appends the enabled rendered header
+and new response. Invalid paths and vault write errors are reported.
 
 #### Merge to Frontmatter options
 

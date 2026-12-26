@@ -262,6 +262,7 @@ export class WebhookService {
               ? {
                   folder: webhook.responseFileFolder ?? '',
                   fileNameTemplate: webhook.responseFileNameTemplate ?? '',
+                  includeHeader: webhook.responseFileIncludeHeader ?? true,
                   appendHeaderTemplate: webhook.responseFileAppendHeaderTemplate
                     ?? DEFAULT_RESPONSE_FILE_APPEND_HEADER,
                   webhookId: webhook.id,

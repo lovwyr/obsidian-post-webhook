@@ -48,6 +48,7 @@ export class ResponseHandler {
         await ResponseFileService.write(app, {
           folder: fileContext.folder,
           fileNameTemplate: fileContext.fileNameTemplate,
+          includeHeader: fileContext.includeHeader,
           appendHeaderTemplate: fileContext.appendHeaderTemplate,
           webhook: {
             id: fileContext.webhookId,

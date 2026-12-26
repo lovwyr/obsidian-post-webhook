@@ -14,6 +14,7 @@ export interface ResponseFileTemplateData {
 export interface ResponseFileOptions extends ResponseFileTemplateData {
   folder: string;
   fileNameTemplate: string;
+  includeHeader: boolean;
   appendHeaderTemplate: string;
   content: string;
 }
@@ -56,8 +57,11 @@ export class ResponseFileService {
       response: options.response
     };
     const targetPath = resolveResponseFilePath(options.folder, options.fileNameTemplate, templateData);
-    const renderedHeader = renderResponseFileTemplate(options.appendHeaderTemplate, templateData).trim();
+    const renderedHeader = options.includeHeader
+      ? renderResponseFileTemplate(options.appendHeaderTemplate, templateData).trim()
+      : '';
     const existing = app.vault.getAbstractFileByPath(targetPath);
+    const responseContent = [renderedHeader, options.content].filter(Boolean).join('\n\n');
 
     if (existing && !(existing instanceof TFile)) {
       throw new Error(`Cannot write webhook response: "${targetPath}" is a folder.`);
@@ -65,19 +69,18 @@ export class ResponseFileService {
 
     if (existing instanceof TFile) {
       const currentContent = await app.vault.read(existing);
-      const appendContent = [renderedHeader, options.content].filter(Boolean).join('\n\n');
       const separator = currentContent.length === 0
         ? ''
         : currentContent.endsWith('\n')
           ? currentContent.endsWith('\n\n') ? '' : '\n'
           : '\n\n';
-      await app.vault.modify(existing, `${currentContent}${separator}${appendContent}`);
+      await app.vault.modify(existing, `${currentContent}${separator}${responseContent}`);
     } else {
       const targetFolder = targetPath.includes('/')
         ? targetPath.slice(0, targetPath.lastIndexOf('/'))
         : '';
       await this.createFolderPath(app, targetFolder);
-      await app.vault.create(targetPath, options.content);
+      await app.vault.create(targetPath, responseContent);
     }
 
     return targetPath;
