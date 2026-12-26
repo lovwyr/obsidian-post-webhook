@@ -30,8 +30,8 @@ Send your Obsidian notes or selected text to any Webhook endpoint with YAML fron
 3. Choose whether to append responses to your notes
 4. Configure attachment and context note options per Webhook
 
-For details about the URL checks and their limitations, see
-[Webhook URL Security](wiki/Webhook-URL-Security.md).
+For details about the URL checks and their limitations, see the
+[Webhook URL Security wiki page](https://github.com/lovwyr/obsidian-post-webhook/wiki/Webhook-URL-Security).
 
 ### Sending Content
 
