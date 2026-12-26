@@ -69,8 +69,8 @@ export class WebhookItem extends Modal {
       new Setting(contentEl)
         .setName('Destination folder')
         .setDesc(this.webhook.responseHandling === 'ask'
-          ? 'Used if you choose Write to file. Start typing to choose an existing folder or enter a new path.'
-          : 'Vault folder for response files. Start typing to choose an existing folder or enter a new path.')
+          ? 'Used if you choose Write to file. Start typing to choose an existing folder or enter a new path. Templates are supported.'
+          : 'Vault folder for response files. Start typing to choose an existing folder or enter a new path. Templates are supported.')
         .addText(text => {
           text
             .setValue(this.webhook.responseFileFolder ?? '')

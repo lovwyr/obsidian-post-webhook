@@ -48,8 +48,8 @@ the changes.
 1. Open plugin settings. Use **Webhooks** to add endpoints and configure options for each webhook.
 2. Use **General** for plugin-wide options. To send to a trusted local or private LAN endpoint, explicitly enable **Allow local and private network URLs** there. Link-local addresses remain blocked.
 
-For details about the URL checks and their limitations, see the
-[Webhook URL Security wiki page](https://github.com/lovwyr/obsidian-post-webhook/wiki/Webhook-URL-Security).
+For details, see the [Webhook URL Security wiki page](https://github.com/lovwyr/obsidian-post-webhook/wiki/Webhook-URL-Security)
+and the [Write to file guide](https://github.com/lovwyr/obsidian-post-webhook/wiki/Webhook-Response-Files).
 
 ### Sending Content
 
@@ -98,10 +98,12 @@ When **Write to file** is selected (or available from **Ask every time**),
 configure a destination vault folder, a Markdown filename template, and a
 header template used when appending to an existing file. The folder field
 suggests existing vault folders and also accepts new paths; missing folders
-are created automatically. The filename template must resolve to a file name,
-not a path. If it does not end in `.md`, the extension is added.
+are created automatically. The folder accepts the same templates as the file
+name and header, allowing folders such as `Webhook Responses/{{date:YYYY}}/{{date:MM}}`.
+The filename template must resolve to a file name, not a path. If it does not
+end in `.md`, the extension is added.
 
-Both templates support these placeholders:
+The folder, filename, and header templates support these placeholders:
 
 - `{{date:FORMAT}}` — local date/time; for example, `{{date:YYYY-MM-DD}}` or
   `{{date:YYYY-MM-DD HH:mm}}`. Supported tokens are `YYYY`, `YY`, `MM`, `M`,

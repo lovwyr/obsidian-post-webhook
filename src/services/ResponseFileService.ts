@@ -43,7 +43,7 @@ export function resolveResponseFilePath(
   fileNameTemplate: string,
   data: ResponseFileTemplateData
 ): string {
-  const normalizedFolder = normalizeFolder(folder);
+  const normalizedFolder = normalizeFolder(renderResponseFileTemplate(folder, data));
   const fileName = renderFileName(renderResponseFileTemplate(fileNameTemplate, data));
   return normalizedFolder ? `${normalizedFolder}/${fileName}` : fileName;
 }

@@ -81,10 +81,10 @@ describe('ResponseFileService', () => {
 
   it('resolves a templated markdown file inside the selected folder', () => {
     expect(resolveResponseFilePath(
-      'Webhook Responses/2026',
+      'Webhook Responses/{{date:YYYY}}/{{webhook.name}}',
       '{{date:YYYY-MM-DD}}-{{webhook.name}}',
       templateData
-    )).toBe('Webhook Responses/2026/2026-12-26-Daily Summary.md');
+    )).toBe('Webhook Responses/2026/Daily Summary/2026-12-26-Daily Summary.md');
   });
 
   it('rejects empty folders, traversal, and filename paths', () => {
@@ -100,6 +100,12 @@ describe('ResponseFileService', () => {
       ...templateData,
       webhook: { ...templateData.webhook, name: '../outside' }
     })).toThrow('must resolve to a file name');
+    expect(() => resolveResponseFilePath('{{date:[../]}}', 'response.md', templateData))
+      .toThrow('invalid path segment');
+    expect(() => resolveResponseFilePath('{{webhook.name}}', 'response.md', {
+      ...templateData,
+      webhook: { ...templateData.webhook, name: '/outside' }
+    })).toThrow('relative to the vault root');
   });
 
   it('creates nested folders and writes a new response without an append header', async () => {
