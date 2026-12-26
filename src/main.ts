@@ -18,9 +18,9 @@ const DEFAULT_SETTINGS: WebhookSettings = {
 };
 
 export default class PostWebhookPlugin extends Plugin {
-  settings: WebhookSettings;
-  webhookCommands: WebhookCommands;
-  statusBarItem: HTMLElement;
+  settings!: WebhookSettings;
+  webhookCommands!: WebhookCommands;
+  statusBarItem!: HTMLElement;
 
   async onload() {
     await this.loadSettings();
