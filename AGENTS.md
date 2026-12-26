@@ -8,3 +8,6 @@
 - Before starting work, verify that the current branch is `development` and the `origin` remote points to `lovwyr/obsidian-post-webhook`.
 - Commit changes with a clear message and push the `development` branch to `origin` unless the user asks not to push.
 - Do not merge or change `main` without an explicit request.
+- All releases built from `development` must use a beta tag in SemVer format, for example `1.3.0-beta.1`.
+- GitHub releases from `development` must be marked as prereleases.
+- Stable releases must use the plain package/manifest version, for example `1.3.0`, and must originate from `main`.
