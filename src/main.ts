@@ -4,6 +4,7 @@ import { WebhookCommands } from './commands/WebhookCommands';
 import { WebhookSettings } from './types';
 
 const DEFAULT_SETTINGS: WebhookSettings = {
+  allowLocalNetworkUrls: false,
   webhooks: [{
     id: crypto.randomUUID(),
     name: "Default Webhook",
@@ -36,6 +37,7 @@ export default class PostWebhookPlugin extends Plugin {
 
   async loadSettings() {
     this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    this.settings.allowLocalNetworkUrls ??= false;
     
     // Ensure all webhooks have required properties
     this.settings.webhooks = this.settings.webhooks.map(webhook => ({

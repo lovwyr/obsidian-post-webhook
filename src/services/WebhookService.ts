@@ -25,7 +25,7 @@ export class WebhookService {
       throw new Error('Webhook URL is required');
     }
 
-    if (!UrlUtils.validateUrl(webhookUrl)) {
+    if (!UrlUtils.validateUrl(webhookUrl, plugin.settings.allowLocalNetworkUrls)) {
       throw new Error('Invalid Webhook URL. Must be a valid HTTP or HTTPS URL');
     }
 

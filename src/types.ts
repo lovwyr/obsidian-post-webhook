@@ -1,5 +1,6 @@
 export interface WebhookSettings {
   webhooks: Webhook[];
+  allowLocalNetworkUrls?: boolean;
 }
 
 export interface Webhook {

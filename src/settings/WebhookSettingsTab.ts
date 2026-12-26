@@ -20,6 +20,16 @@ export class WebhookSettingsTab extends PluginSettingTab {
       cls: 'mod-top-border'
     });
 
+    new Setting(containerEl)
+      .setName('Allow local and private network URLs')
+      .setDesc('Allow webhooks to target localhost, loopback, and private LAN addresses. Link-local addresses, including 169.254.x.x, remain blocked. Enable only for endpoints you trust.')
+      .addToggle(toggle => toggle
+        .setValue(this.plugin.settings.allowLocalNetworkUrls ?? false)
+        .onChange(async (value) => {
+          this.plugin.settings.allowLocalNetworkUrls = value;
+          await this.plugin.saveSettings();
+        }));
+
     const webhooksList = containerEl.createDiv('webhooks-list');
     this.plugin.settings.webhooks.forEach((webhook, index) => {
       const webhookContainer = webhooksList.createDiv('webhook-item');
