@@ -27,6 +27,7 @@ export class ResponseHandlingModal extends Modal {
           .addOption('append', 'Append to note')
           .addOption('new', 'Create new note')
           .addOption('overwrite', 'Overwrite note')
+          .addOption('file', 'Write to file')
           .setValue(this.mode)
           .onChange(value => {
             this.mode = value as ResponseHandlingMode;

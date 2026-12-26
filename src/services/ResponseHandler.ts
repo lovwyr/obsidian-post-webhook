@@ -1,7 +1,8 @@
 import { App, TFile, RequestUrlResponse, Notice, base64ToArrayBuffer, normalizePath } from 'obsidian';
 import { ContentTypeUtils } from '../utils/ContentTypeUtils';
 import { FileUtils } from '../utils/FileUtils';
-import { ResponseHandlingMode } from '../types';
+import { ResponseFileContext, ResponseHandlingMode } from '../types';
+import { ResponseFileService } from './ResponseFileService';
 
 export class ResponseHandler {
   static async processResponse(app: App, response: RequestUrlResponse): Promise<string> {
@@ -24,7 +25,8 @@ export class ResponseHandler {
     response: string,
     file: TFile,
     selection: string | null,
-    mode: ResponseHandlingMode
+    mode: ResponseHandlingMode,
+    fileContext?: ResponseFileContext
   ): Promise<void> {
     switch (mode) {
       case 'append':
@@ -38,6 +40,22 @@ export class ResponseHandler {
         break;
       case 'none':
         // Do nothing
+        break;
+      case 'file':
+        if (!fileContext) {
+          throw new Error('Webhook information is required to write a response file.');
+        }
+        await ResponseFileService.write(app, {
+          folder: fileContext.folder,
+          fileNameTemplate: fileContext.fileNameTemplate,
+          appendHeaderTemplate: fileContext.appendHeaderTemplate,
+          webhook: {
+            id: fileContext.webhookId,
+            name: fileContext.webhookName
+          },
+          response: { status: fileContext.responseStatus },
+          content: response
+        });
         break;
     }
   }

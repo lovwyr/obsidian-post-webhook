@@ -1,5 +1,11 @@
 import { App, TFile, requestUrl, Editor, MarkdownView, Notice, setIcon } from 'obsidian';
-import { WebhookResponse, VariableNote, Webhook, ResponseHandlingMode } from '../types';
+import {
+  DEFAULT_RESPONSE_FILE_APPEND_HEADER,
+  WebhookResponse,
+  VariableNote,
+  Webhook,
+  ResponseHandlingMode
+} from '../types';
 import { AttachmentService } from './AttachmentService';
 import { PayloadService } from './PayloadService';
 import { ResponseHandler } from './ResponseHandler';
@@ -251,7 +257,18 @@ export class WebhookService {
             processedResponse,
             file,
             isSelectionCommand ? (effectiveSelection || null) : null,
-            mode
+            mode,
+            webhook
+              ? {
+                  folder: webhook.responseFileFolder ?? '',
+                  fileNameTemplate: webhook.responseFileNameTemplate ?? '',
+                  appendHeaderTemplate: webhook.responseFileAppendHeaderTemplate
+                    ?? DEFAULT_RESPONSE_FILE_APPEND_HEADER,
+                  webhookId: webhook.id,
+                  webhookName: webhook.name,
+                  responseStatus: response.status
+                }
+              : undefined
           );
         }
       }

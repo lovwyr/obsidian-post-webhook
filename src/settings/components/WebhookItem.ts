@@ -1,5 +1,6 @@
 import { Modal, Setting, App, Notice } from 'obsidian';
-import { Webhook, ResponseHandlingMode } from '../../types';
+import { DEFAULT_RESPONSE_FILE_APPEND_HEADER, Webhook, ResponseHandlingMode } from '../../types';
+import { VaultFolderSuggest } from './VaultFolderSuggest';
 
 export class WebhookItem extends Modal {
   constructor(
@@ -46,16 +47,73 @@ export class WebhookItem extends Modal {
           .addOption('new', 'Create new note')
           .addOption('overwrite', 'Overwrite note')
           .addOption('frontmatter', 'Merge to Frontmatter')
+          .addOption('file', 'Write to file')
           .addOption('ask', 'Ask every time')
           .setValue(this.webhook.responseHandling)
           .onChange(async (value) => {
-            this.webhook.responseHandling = value as ResponseHandlingMode;
+            const responseHandling = value as ResponseHandlingMode;
+            this.webhook.responseHandling = responseHandling;
+            const updates: Partial<Webhook> = { responseHandling };
+            if (responseHandling === 'file' && this.webhook.responseFileAppendHeaderTemplate === undefined) {
+              this.webhook.responseFileAppendHeaderTemplate = DEFAULT_RESPONSE_FILE_APPEND_HEADER;
+              updates.responseFileAppendHeaderTemplate = DEFAULT_RESPONSE_FILE_APPEND_HEADER;
+            }
             await this.onUpdate(this.index, {
-              responseHandling: value as ResponseHandlingMode
+              ...updates
             });
             this.onOpen();
           });
       });
+
+    if (this.webhook.responseHandling === 'file' || this.webhook.responseHandling === 'ask') {
+      new Setting(contentEl)
+        .setName('Destination folder')
+        .setDesc(this.webhook.responseHandling === 'ask'
+          ? 'Used if you choose Write to file. Start typing to choose an existing folder or enter a new path.'
+          : 'Vault folder for response files. Start typing to choose an existing folder or enter a new path.')
+        .addText(text => {
+          text
+            .setValue(this.webhook.responseFileFolder ?? '')
+            .setPlaceholder('Folder path');
+          new VaultFolderSuggest(this.app, text.inputEl)
+            .onSelect(async (folder) => {
+              text.setValue(folder);
+              await this.onUpdate(this.index, { responseFileFolder: folder });
+            });
+          text.inputEl.addEventListener('blur', async () => {
+            await this.onUpdate(this.index, { responseFileFolder: text.getValue().trim() });
+          });
+        });
+
+      new Setting(contentEl)
+        .setName('File name template')
+        .setDesc(this.webhook.responseHandling === 'ask'
+          ? 'Used if you choose Write to file. Use {{date:FORMAT}}, {{webhook.id}}, {{webhook.name}}, and {{response.status}}.'
+          : 'Markdown file name. Use {{date:FORMAT}}, {{webhook.id}}, {{webhook.name}}, and {{response.status}}. Do not include a folder path.')
+        .addText(text => {
+          text
+            .setValue(this.webhook.responseFileNameTemplate ?? '')
+            .setPlaceholder('{{date:YYYY-MM-DD}}-{{webhook.name}}.md');
+          text.inputEl.addEventListener('blur', async () => {
+            await this.onUpdate(this.index, { responseFileNameTemplate: text.getValue().trim() });
+          });
+        });
+
+      new Setting(contentEl)
+        .setName('Append header template')
+        .setDesc(this.webhook.responseHandling === 'ask'
+          ? 'Used if you choose Write to file. Inserted before each response appended to an existing file.'
+          : 'Inserted before each response appended to an existing file. Supports the same placeholders.')
+        .addTextArea(text => {
+          text
+            .setValue(this.webhook.responseFileAppendHeaderTemplate ?? DEFAULT_RESPONSE_FILE_APPEND_HEADER)
+            .setPlaceholder(DEFAULT_RESPONSE_FILE_APPEND_HEADER);
+          text.inputEl.addEventListener('blur', async () => {
+            await this.onUpdate(this.index, { responseFileAppendHeaderTemplate: text.getValue() });
+          });
+          text.inputEl.rows = 3;
+        });
+    }
 
     if (this.webhook.responseHandling === 'frontmatter') {
       new Setting(contentEl)

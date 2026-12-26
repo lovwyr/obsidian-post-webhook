@@ -3,6 +3,9 @@ export interface WebhookSettings {
   allowLocalNetworkUrls?: boolean;
 }
 
+export const DEFAULT_RESPONSE_FILE_APPEND_HEADER =
+  '## {{date:YYYY-MM-DD HH:mm}} — {{webhook.name}} (HTTP {{response.status}})';
+
 export interface Webhook {
   id: string;
   name: string;
@@ -19,6 +22,18 @@ export interface Webhook {
   includeRawContent?: boolean;
   frontmatterKeyPrefix?: string;
   frontmatterConflictStrategy?: 'skip' | 'overwrite';
+  responseFileFolder?: string;
+  responseFileNameTemplate?: string;
+  responseFileAppendHeaderTemplate?: string;
+}
+
+export interface ResponseFileContext {
+  folder: string;
+  fileNameTemplate: string;
+  appendHeaderTemplate: string;
+  webhookId: string;
+  webhookName: string;
+  responseStatus: number;
 }
 
 export interface Attachment {
@@ -64,4 +79,4 @@ export interface IVariableNoteModal {
   close: () => void;
 }
 
-export type ResponseHandlingMode = 'append' | 'new' | 'overwrite' | 'none' | 'ask' | 'frontmatter';
+export type ResponseHandlingMode = 'append' | 'new' | 'overwrite' | 'none' | 'ask' | 'frontmatter' | 'file';

@@ -84,10 +84,38 @@ You can configure how responses from the webhook are handled:
 - **Append**: Add the response at the end of your note
 - **New Note**: Create a new note with versioning (v1, v2, etc.)
 - **Overwrite**: Replace the current note's content with the response
+- **Write to file**: Save the processed response to a templated Markdown file in the vault. New responses are appended to existing files with a configurable header.
 - **None**: Don't save the response
 - **Merge to Frontmatter**: If the response is JSON, merge its top-level keys into the note's YAML frontmatter. If the response is not JSON, falls back to Append.
 
-The handling mode can be set per Webhook, with an option to ask every time.
+The handling mode can be set per Webhook, with an option to ask every time. The
+ask-every-time dialog also offers **Write to file**; configure its folder and
+templates while editing that webhook.
+
+#### Write to file options
+
+When **Write to file** is selected (or available from **Ask every time**),
+configure a destination vault folder, a Markdown filename template, and a
+header template used when appending to an existing file. The folder field
+suggests existing vault folders and also accepts new paths; missing folders
+are created automatically. The filename template must resolve to a file name,
+not a path. If it does not end in `.md`, the extension is added.
+
+Both templates support these placeholders:
+
+- `{{date:FORMAT}}` — local date/time; for example, `{{date:YYYY-MM-DD}}` or
+  `{{date:YYYY-MM-DD HH:mm}}`. Supported tokens are `YYYY`, `YY`, `MM`, `M`,
+  `DD`, `D`, `HH`, `H`, `mm`, `m`, `ss`, and `s`. Wrap literal text in square
+  brackets, such as `{{date:YYYY-MM-DD [at] HH:mm}}`.
+- `{{webhook.id}}` — the webhook's stable ID
+- `{{webhook.name}}` — the webhook's configured name
+- `{{response.status}}` — the HTTP response status code
+
+No folder or filename template is prefilled. The default append header is
+`## {{date:YYYY-MM-DD HH:mm}} — {{webhook.name}} (HTTP {{response.status}})`.
+The first write creates the file with the processed response only; subsequent
+writes preserve its current contents and append the rendered header and new
+response. Invalid paths and vault write errors are reported.
 
 #### Merge to Frontmatter options
 
