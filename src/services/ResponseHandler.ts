@@ -1,4 +1,4 @@
-import { App, TFile, RequestUrlResponse, Notice, base64ToArrayBuffer, normalizePath } from 'obsidian';
+import { App, TFile, RequestUrlResponse, Notice, base64ToArrayBuffer } from 'obsidian';
 import { ContentTypeUtils } from '../utils/ContentTypeUtils';
 import { FileUtils } from '../utils/FileUtils';
 import { ResponseFileContext, ResponseHandlingMode } from '../types';
@@ -179,38 +179,36 @@ export class ResponseHandler {
     }
   }
 
-  private static sanitizeAttachmentName(name: unknown): string {
-    if (typeof name !== 'string') {
-      return 'attachment';
-    }
-
-    const basename = name.split(/[\\/]/).pop()?.trim() || 'attachment';
-    const safeName = basename
-      .replace(/[\u0000-\u001F\u007F]/g, '')
-      .replace(/[<>:"|?*]/g, '_')
-      .replace(/^\.+$/, '')
-      .trim();
-
-    return safeName && safeName !== '.' && safeName !== '..'
-      ? normalizePath(safeName)
-      : 'attachment';
-  }
-
   private static async processComplexJsonResponse(app: App, payload: { content: string, attachments: any[] }): Promise<string> {
-    const attachmentFolder = (app.vault as any).config?.attachmentFolderPath || 'attachments';
-    
-    try {
-      await app.vault.createFolder(attachmentFolder);
-    } catch (error) {
-      // Ignore error if folder already exists
+    const rawAttachmentFolder = (app.vault as any).config?.attachmentFolderPath || 'attachments';
+    const attachmentFolder = FileUtils.resolveAttachmentFolder(rawAttachmentFolder);
+
+    if (attachmentFolder) {
+      try {
+        await app.vault.createFolder(attachmentFolder);
+      } catch (error) {
+        // Ignore error if folder already exists
+      }
     }
 
     for (const attachment of payload.attachments) {
-      if (attachment.name && attachment.data) {
+      if (!attachment || typeof attachment !== 'object') {
+        continue;
+      }
+
+      if (attachment.name && typeof attachment.data === 'string') {
+        const resolved = FileUtils.buildSafeAttachmentPath(rawAttachmentFolder, attachment.name);
+        if (!resolved) {
+          console.warn(`Rejected unsafe attachment filename from webhook response: ${String(attachment.name)}`);
+          continue;
+        }
+
         try {
-          const safeName = this.sanitizeAttachmentName(attachment.name);
           const decodedData = base64ToArrayBuffer(attachment.data);
-          const availablePath = await app.fileManager.getAvailablePathForAttachment(safeName, `${attachmentFolder}/response.json`);
+          const availablePath = await app.fileManager.getAvailablePathForAttachment(
+            resolved.filePath,
+            resolved.folder ? `${resolved.folder}/response.json` : 'response.json'
+          );
           await app.vault.createBinary(availablePath, decodedData);
         } catch (error) {
           console.error(`Failed to process attachment ${attachment.name}:`, error);
@@ -238,16 +236,22 @@ export class ResponseHandler {
     try {
       const buffer = await response.arrayBuffer;
       const filename = FileUtils.generateFilename(contentType);
-      const attachmentFolder = (app.vault as any).config?.attachmentFolderPath || 'attachments';
-      
-      try {
-        await app.vault.createFolder(attachmentFolder);
-      } catch (error) {
-        // Ignore error if folder already exists
+      const rawAttachmentFolder = (app.vault as any).config?.attachmentFolderPath || 'attachments';
+      const resolved = FileUtils.buildSafeAttachmentPath(rawAttachmentFolder, filename);
+      if (!resolved) {
+        throw new Error(`Invalid generated filename: ${filename}`);
+      }
+
+      if (resolved.folder) {
+        try {
+          await app.vault.createFolder(resolved.folder);
+        } catch (error) {
+          // Ignore error if folder already exists
+        }
       }
       
       const file = await app.vault.createBinary(
-        `${attachmentFolder}/${filename}`,
+        resolved.filePath,
         buffer
       );
 
